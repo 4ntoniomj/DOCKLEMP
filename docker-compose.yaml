@@ -1,0 +1,42 @@
+services:
+  nginx:
+    image: nginx:1.29.0
+    ports:
+      - "80:80"
+    volumes:
+      - "./html:/usr/share/nginx/"
+      - "./config/nginx:/etc/nginx"
+    networks:
+      mi_red_lemp:
+        ipv4_address: 192.168.2.11
+  php:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    expose:
+      - "9000"
+    volumes:
+      - "./html:/usr/share/nginx/"
+    networks:
+      mi_red_lemp:
+        ipv4_address: 192.168.2.10
+    container_name: php-fpm
+
+  mysql:
+    image: mysql:9.3.0
+    environment:
+      MYSQL_ROOT_PASSWORD: secret
+      MYSQL_USER: antonio
+      MYSQL_PASSWORD: secret
+    expose:
+      - "3306"
+    networks:
+      mi_red_lemp:
+        ipv4_address: 192.168.2.12
+    container_name: mysql
+
+networks:
+  mi_red_lemp:
+    ipam:
+      config:
+        - subnet: 192.168.2.0/24
